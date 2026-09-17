@@ -9,8 +9,13 @@ the native-layer tests, not kernel test helpers. Nine installed tests pass:
 provider identity/probes, Rust-composed independent edits, conflicts, directional
 merge, analyze/diff and exact Unicode/BOM/CRLF/no-final-newline preservation,
 redacted syntax failure, unsupported layouts/encoding and extension opt-in.
-Six archive/cleanup tests pass, including rejected licenses, extra payload,
+Eight archive/cleanup tests pass, including rejected licenses, extra payload,
 binary-wheel metadata, changed dependencies and failed-environment cleanup.
+Failure injection also verifies that an ENOSPC error while writing the report
+cannot skip environment cleanup, and that one failed removal does not skip the
+remaining environments. Removal failures surface the exact paths for recovery;
+forced process termination and filesystem permission failures cannot guarantee
+complete teardown. These tests simulate failures without consuming disk space.
 
 Retained artifacts and report:
 

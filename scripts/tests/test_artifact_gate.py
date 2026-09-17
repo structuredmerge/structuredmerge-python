@@ -1,4 +1,5 @@
 import importlib.util
+import errno
 import json
 from pathlib import Path
 import tempfile
@@ -84,6 +85,40 @@ class ArtifactGateTest(unittest.TestCase):
         self.assertEqual(len(reports), 1)
         self.assertEqual(json.loads(reports[0].read_text())["status"], "failed")
         self.assertFalse((reports[0].parent / "tools").exists())
+
+    def test_full_disk_report_failure_still_removes_all_environments(self):
+        core = self.path / "core.whl"
+        core.touch()
+        stages = []
+        def fail_create(builder, directory):
+            stages.append(directory.parent)
+            for name in ("tools", "source", "consumer", "venv"):
+                (directory.parent / name).mkdir()
+            raise RuntimeError("injected install failure")
+        with patch.object(GATE, "ROOT", self.path), \
+                patch.object(GATE.sys, "argv", ["check", "--core-wheel", str(core)]), \
+                patch.object(GATE.venv.EnvBuilder, "create", fail_create), \
+                patch.object(Path, "write_text", side_effect=OSError(errno.ENOSPC, "injected full disk")):
+            with self.assertRaises(OSError) as raised:
+                GATE.main()
+        self.assertEqual(raised.exception.errno, errno.ENOSPC)
+        self.assertEqual(len(stages), 1)
+        self.assertEqual(list(stages[0].iterdir()), [])
+
+    def test_one_cleanup_failure_does_not_skip_remaining_environments(self):
+        for name in ("tools", "source", "consumer", "venv", "dist"):
+            (self.path / name).mkdir()
+        report = self.path / "report.json"
+        report.write_text("{}")
+        original = GATE.shutil.rmtree
+        def remove(path):
+            if path.name == "tools":
+                raise PermissionError("injected removal failure")
+            original(path)
+        with patch.object(GATE.shutil, "rmtree", side_effect=remove):
+            with self.assertRaisesRegex(OSError, "tools"):
+                GATE.cleanup_environments(self.path)
+        self.assertEqual({path.name for path in self.path.iterdir()}, {"tools", "dist", "report.json"})
 
 
 if __name__ == "__main__":

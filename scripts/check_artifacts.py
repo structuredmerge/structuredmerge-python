@@ -19,6 +19,21 @@ ROOT = Path(__file__).resolve().parents[1]
 LICENSES = ("AGPL-3.0-only.md", "PolyForm-Small-Business-1.0.0.md")
 
 
+def cleanup_environments(stage):
+    """Attempt every owned environment even if one removal fails."""
+    failures = []
+    for name in ("tools", "source", "consumer", "venv"):
+        path = stage / name
+        try:
+            if path.exists():
+                shutil.rmtree(path)
+        except OSError as error:
+            failures.append((path, error))
+    if failures:
+        paths = ", ".join(str(path) for path, _ in failures)
+        raise OSError("could not remove artifact environments: " + paths) from failures[0][1]
+
+
 def inspect_wheel(wheel):
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
@@ -123,12 +138,12 @@ def main():
         report.update(error=type(error).__name__, message=str(error))
         raise
     finally:
-        (stage / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-        # Exact directories allocated by this invocation. Never delete the checkout.
-        for name in ("tools", "source", "consumer", "venv"):
-            path = stage / name
-            if path.exists():
-                shutil.rmtree(path)
+        try:
+            (stage / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+        finally:
+            # Report failures (including ENOSPC) must not bypass cleanup.
+            # Exact directories allocated by this invocation, never the checkout.
+            cleanup_environments(stage)
         print(json.dumps(report), flush=True)
 
 
