@@ -56,6 +56,29 @@ Evidence: kernel `tmp/libcst-installed-provider.log` and
 The original conformance projector remains a separately selectable regression
 oracle; this package does not import it or the kernel source tree.
 
+## Updated core: cached-only registration
+
+The latest local core wheel adds `sm.core.register_cached_language_pack_parser`
+without changing this facade/provider package API. The same artifact gate passes
+three core-only and thirteen native-enabled tests on CPython 3.14.2 with it.
+
+- Core wheel: kernel `tmp/cached-binding-wheels/structuredmerge_core-0.2.0-cp310-abi3-manylinux_2_34_x86_64.whl`.
+- Core SHA-256: `c2983fc63d56aeea71c2e2d36df0b43d33ce3140aace2d149faeb558a509e0c5`.
+- Report: `tmp/libcst-artifact-ujjf745a/report.json`; log: `tmp/cached-core-facade.log`.
+- Provider wheel SHA-256: `0959da7221df74e27a8b2118bef7dadf9e8591d1359fc2d0e9eb3e17b09babe7`.
+- Provider sdist SHA-256: `486eb5d9feecff650a920c7af349a1c1e42c065ea0747c9d88cf3dafaba39e0d`.
+- Facade wheel SHA-256: `7aef1c07fef3129a410b6923c013b92bd89fc7b7fd95f904246be0634362314b`.
+- Facade sdist SHA-256: `7f01f6555376c0d2b70dd289a250d44e17fa7c88a22ce6d6cc34351bff074cc9`.
+
+The kernel's new-core gate separately passes 56 boundary / 113 e2e / 114 app
+tests using the provider wheel from `libcst-artifact-d2035oej`. See its
+`contracts/CACHED_ONLY_PARSER_POLICY.md` for those exact reports. Earlier core
+hashes and minimum-runtime results here are historical; the new core was not
+retested on 3.10 in this run. Do not infer that result from its ABI3 filename.
+The original core wheel and bootstrap 3.14 package artifacts are superseded;
+their reports remain. Retain the latest native artifacts and the 3.10 set used
+by the kernel gate, not duplicate environment/build trees.
+
 ## Minimum-runtime verification
 
 CPython 3.10.19 passes all eleven packaging tests and the sdist-to-wheel gate:
