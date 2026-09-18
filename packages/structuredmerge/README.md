@@ -33,5 +33,5 @@ fail through the core; this helper never replaces an application's existing host
 Missing optional providers raise an actionable `ModuleNotFoundError`; failures
 inside installed providers propagate without being mislabeled as missing extras.
 
-Both license texts ship in the sdist and wheel. Linux CPython 3.14 is the local
-test target; Python 3.10 and broader platform/registry gates remain unverified.
+Both license texts ship in the sdist and wheel. Local installed tests cover Linux
+CPython 3.10.19 and 3.14.2; hosted CI and broader platform/registry gates remain open.

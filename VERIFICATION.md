@@ -1,6 +1,6 @@
 # Python native-layer evidence
 
-Local Linux CPython 3.14.2, LibCST 1.9.0, generated core 0.2.0. No package or
+Local Linux CPython 3.10.19 and 3.14.2, LibCST 1.9.0, generated core 0.2.0. No package or
 repository changes have been pushed or published by this bootstrap.
 
 `scripts/check_artifacts.py` builds a source distribution, extracts it into a
@@ -56,10 +56,44 @@ Evidence: kernel `tmp/libcst-installed-provider.log` and
 The original conformance projector remains a separately selectable regression
 oracle; this package does not import it or the kernel source tree.
 
+## Minimum-runtime verification
+
+CPython 3.10.19 passes all eleven packaging tests and the sdist-to-wheel gate:
+three core-only tests, thirteen facade/provider tests, and both `pip check`
+runs. The interpreter was downloaded with `uv python install 3.10 --no-bin
+--no-registry` to a job-owned repository scratch directory; the reported exact
+version was 3.10.19. No default interpreter or shared runtime was changed.
+
+The kernel gate separately passes all 55 boundary / 113 generated e2e / 114
+test-app tests on that interpreter with the original core/provider wheel hashes
+listed above. Evidence: kernel `tmp/python310-installed-provider.log` and
+`tmp/core-python-artifact-xptfulby/report.json`. This directly exercises the ABI3
+binding on its minimum supported CPython runtime, rather than inferring support
+from the wheel filename.
+
+The first 3.10 native rebuild had identical wheel members and extracted file
+bytes to the 3.14 build, but differing compressed sizes and archive hashes.
+Cross-interpreter bit-reproducible archives are not established. After updating
+the package README runtime claims, the final 3.10 build/test run passed again:
+
+- Report: `tmp/libcst-artifact-d2035oej/report.json`
+- Logs: `tmp/python310-artifacts-final.log`, `tmp/python310-packaging-tests.log`
+- Provider wheel SHA-256: `097d9ed0679fbd2990a59ac0b75a4343cc6fc3436c10a0966d02af4898ea9d21`
+- Provider sdist SHA-256: `fe2f1b3c7940ae5f2060702688386ca32e3cdf26617c920d291ba8972f7a1156`
+- Facade wheel SHA-256: `274d18a279e038cd4c52184d13e30d74de670f21d66b710c577bbcf54389c50e`
+- Facade sdist SHA-256: `8df17d892cddb4e5f9577233f59633666dbf34bb079bc8774afae0dd2ec00f41`
+
+Retain that final artifact set plus the earlier 3.14 set used in the cross-runtime
+kernel gates. Remove intermediate duplicate archives and the temporary 88 MiB
+interpreter. The tests do not prove every intermediate CPython minor, free-threaded
+Python, alternative interpreters, Windows, macOS or other Linux/libc targets.
+
+## Remaining gates
+
 CI is authored for Python 3.10/3.14 on Linux against kernel dependency head,
 including source-artifact and full installed-kernel suites. It has not run on
 GitHub. The local kernel integration commits must be available there first.
-Cross-platform/minimum-runtime evidence, released-core compatibility testing,
+Broader platform/runtime evidence, released-core compatibility testing,
 registry installation, release provenance and publication remain open. The
 `structuredmerge` facade is now implemented locally; the `smorg-py` executable
 is not implemented. No default

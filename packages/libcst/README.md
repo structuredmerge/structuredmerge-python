@@ -16,8 +16,8 @@ core.unregister_parser_host("python.libcst")
 ```
 
 Version 0.1.0 is unpublished. Its dependency pins express the tested integration,
-not compatibility with other core or LibCST versions. Current installed evidence
-is Linux CPython 3.14; the minimum Python 3.10 CI job is an intended gate until run.
+not compatibility with other core or LibCST versions. Local installed evidence
+covers Linux CPython 3.10.19 and 3.14.2; hosted CI and other platforms remain open.
 
 Scope: original UTF-8 bytes, optional UTF-8 BOM, LF or CRLF, including mixed LF/CRLF
 and missing final newline. Bare CR and other encodings fail closed. LibCST's
