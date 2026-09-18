@@ -19,6 +19,8 @@ jobs:
       matrix:
         python: ['3.10', '3.14']
     env:
+      CARGO_BUILD_JOBS: '1'
+      CARGO_TARGET_DIR: ${{ github.workspace }}/kernel/tmp/native-provider-target
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_DEV_DEBUG: '0'
       CARGO_PROFILE_TEST_DEBUG: '0'
@@ -47,10 +49,12 @@ jobs:
         working-directory: kernel/packages/python
         shell: bash
         run: |
+          set -euo pipefail
+          ulimit -c 0
           mkdir -p ../../tmp
           export TMPDIR="$GITHUB_WORKSPACE/kernel/tmp"
           python -m pip install 'maturin>=1,<2'
-          python -m maturin build --locked --out ../../tmp/core-wheels --profile dev
+          python -m maturin build --locked --out ../../tmp/core-wheels --profile dev -j 1
       - name: Verify native archive and cleanup guards
         working-directory: native
         run: python -m unittest discover -s scripts/tests -v
@@ -58,6 +62,8 @@ jobs:
         working-directory: native
         shell: bash
         run: |
+          set -euo pipefail
+          ulimit -c 0
           mkdir -p tmp
           export TMPDIR="$PWD/tmp"
           core_wheels=(../kernel/tmp/core-wheels/*.whl)
@@ -67,6 +73,8 @@ jobs:
         working-directory: kernel
         shell: bash
         run: |
+          set -euo pipefail
+          ulimit -c 0
           export TMPDIR="$PWD/tmp"
           provider_wheels=(../native/tmp/libcst-artifact-*/dist/structuredmerge_libcst-*.whl)
           test "${#provider_wheels[@]}" -eq 1
@@ -81,3 +89,10 @@ jobs:
             native/tmp/libcst-artifact-*/dist/*
             kernel/tmp/core-python-artifact-*/report.json
           if-no-files-found: warn
+      - name: Remove disposable compiler output
+        if: always()
+        shell: bash
+        run: |
+          if [ -d kernel/tmp/native-provider-target ]; then
+            rm -r -- kernel/tmp/native-provider-target
+          fi
