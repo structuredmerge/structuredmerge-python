@@ -33,5 +33,15 @@ fail through the core; this helper never replaces an application's existing host
 Missing optional providers raise an actionable `ModuleNotFoundError`; failures
 inside installed providers propagate without being mislabeled as missing extras.
 
+`workflow_selection_reports` (and its controlled variant) observes selection
+without parsing sources. Reports may probe providers; they are not authenticated
+availability or full preflight. Construct a `core.WorkflowRegistryExpectation`
+from a report's provider/parser generations and digests, then pass it to
+`execute_workflow_batch_at_registry` (or its controlled variant). Stale registry
+state fails before probes/parses, including removal and re-registration of the
+same parser descriptor. After a rejection, explicitly observe and decide again;
+the facade never retries or silently selects another provider. This is an
+instance-local registry guard, not a cross-process replay token or asset lease.
+
 Both license texts ship in the sdist and wheel. Local installed tests cover Linux
 CPython 3.10.19 and 3.14.2; hosted CI and broader platform/registry gates remain open.

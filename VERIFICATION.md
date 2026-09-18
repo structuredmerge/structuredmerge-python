@@ -111,6 +111,43 @@ kernel gates. Remove intermediate duplicate archives and the temporary 88 MiB
 interpreter. The tests do not prove every intermediate CPython minor, free-threaded
 Python, alternative interpreters, Windows, macOS or other Linux/libc targets.
 
+## Registry-guard facade integration (2026-09-18)
+
+The facade now directly aliases the generated guarded workflow execution and
+source-free selection-report APIs. Its installed tests observe a registry,
+execute analyze/diff2/merge2/merge3 with the independent LibCST host and assert
+Rust execution ownership. Retiring and re-registering the same parser descriptor
+invalidates the observation through its generation; rejection and cancellation
+make no native probe/parse callbacks. Explicit re-observation permits execution.
+These are registry-state checks, not authenticated preflight or asset leases.
+
+Both Linux CPython 3.14.2 and 3.10.19 pass three core-only facade tests plus
+sixteen native-enabled tests, including the three new registry tests. Both
+packages build as sdists and then wheels from fresh extractions. The eleven
+packaging/cleanup tests also pass on the development interpreter. No Rust rebuild
+was needed. Core wheel SHA-256 for both runs:
+`faccc73f37bad6b6f6b4c222421697dafc23590383444454069bc8aa74ceef53`.
+
+| Runtime | Report | Facade wheel SHA-256 |
+| --- | --- | --- |
+| 3.14.2 | `tmp/libcst-artifact-zvy88egq/report.json` | `4853205e967bdd0c533ca8af6b7779beb302f7279852a5922355bec098f35526` |
+| 3.10.19 | `tmp/libcst-artifact-fsepwxwj/report.json` | `0d9fe76a8fbd0562328dc2a4c3af2e00717530f3160755ff83fd9e8758b969c3` |
+
+Reports retain provider/sdist digests and interpreter versions. Provider hashes
+match the prior artifacts for each runtime; the facade bytes have changed.
+Logs: `tmp/guarded-facade-artifacts.log`, `tmp/guarded-facade-python310.log`.
+The kernel's current installed-provider gate separately passes 60 boundary,
+113 generated and 114 app tests on 3.14.2 with the provider wheel from the first
+row. Kernel report: `tmp/core-python-artifact-t2ofaeo6/report.json`; log:
+`tmp/guarded-independent-provider.log`. That full kernel suite was not rerun on
+3.10 in this refresh; do not conflate it with the native-layer facade tests.
+
+All temporary source/build/install environments and the disposable 3.10
+interpreter/cache were removed. The older `ujjf745a` and `d2035oej` artifact
+directories' superseded `dist/` contents were removed, retaining their reports
+and the latest artifact set for each runtime. No push, publication or default
+authority change occurred.
+
 ## Remaining gates
 
 CI is authored for Python 3.10/3.14 on Linux against kernel dependency head,

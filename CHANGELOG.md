@@ -9,3 +9,5 @@
 - Bootstrap the unpublished structuredmerge-libcst native parser package with typed core integration, exact-byte declaration projection, dual-license artifacts, sdist-to-wheel installed tests, and dep-heads CI.
 
 - Add the unpublished structuredmerge Python facade with direct typed kernel API aliases and an explicitly registered optional LibCST extra; verify core-only and native-enabled sdist-built wheel installs.
+
+- Expose generated registry-guarded workflow execution and source-free selection reports through the Python facade, with installed LibCST tests for Rust-owned operations, stale registrations, and cancellation.
