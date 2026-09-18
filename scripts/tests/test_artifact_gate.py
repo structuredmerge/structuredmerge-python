@@ -20,14 +20,20 @@ class ArtifactGateTest(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name)
 
-    def wheel(self, mutation=None):
-        info = "structuredmerge_libcst-0.1.0.dist-info/"
-        files = {"structuredmerge_libcst/" + name: b"" for name in ("__init__.py", "host.py", "projection.py", "py.typed")}
+    def wheel(self, mutation=None, facade=False):
+        module = "structuredmerge" if facade else "structuredmerge_libcst"
+        info = module + "-0.1.0.dist-info/"
+        package_files = ("__init__.py", "py.typed") if facade else ("__init__.py", "host.py", "projection.py", "py.typed")
+        files = {module + "/" + name: b"" for name in package_files}
         files.update({info + "licenses/" + name: (ROOT / name).read_bytes() for name in GATE.LICENSES})
         files[info + "METADATA"] = (
             "Name: structuredmerge-libcst\nVersion: 0.1.0\n"
             "License-Expression: AGPL-3.0-only OR PolyForm-Small-Business-1.0.0\n"
             "Requires-Dist: libcst==1.9.0\nRequires-Dist: structuredmerge-core==0.2.0\n").encode()
+        if facade:
+            files[info + "METADATA"] = files[info + "METADATA"].replace(
+                b"Name: structuredmerge-libcst", b"Name: structuredmerge").replace(
+                b"Requires-Dist: libcst==1.9.0", b'Provides-Extra: libcst\nRequires-Dist: structuredmerge-libcst==0.1.0; extra == "libcst"')
         files[info + "WHEEL"] = b"Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
         files[info + "RECORD"] = b""
         if mutation:
@@ -40,6 +46,24 @@ class ArtifactGateTest(unittest.TestCase):
 
     def test_accepts_reviewed_payload(self):
         self.assertEqual(GATE.inspect_wheel(self.wheel())["Name"], "structuredmerge-libcst")
+
+    def test_accepts_facade_with_optional_provider(self):
+        self.assertEqual(GATE.inspect_wheel(self.wheel(facade=True), "structuredmerge")["Name"], "structuredmerge")
+        def single_quotes(files, info):
+            files[info + "METADATA"] = files[info + "METADATA"].replace(b'"libcst"', b"'libcst'")
+        self.assertEqual(GATE.inspect_wheel(self.wheel(single_quotes, facade=True), "structuredmerge")["Name"], "structuredmerge")
+
+    def test_rejects_facade_forcing_optional_provider(self):
+        def mutate(files, info):
+            files[info + "METADATA"] = files[info + "METADATA"].replace(b'; extra == "libcst"', b'')
+        with self.assertRaisesRegex(ValueError, "compatibility"):
+            GATE.inspect_wheel(self.wheel(mutate, facade=True), "structuredmerge")
+
+    def test_rejects_facade_missing_extra_declaration(self):
+        def mutate(files, info):
+            files[info + "METADATA"] = files[info + "METADATA"].replace(b'Provides-Extra: libcst\n', b'')
+        with self.assertRaisesRegex(ValueError, "optional"):
+            GATE.inspect_wheel(self.wheel(mutate, facade=True), "structuredmerge")
 
     def test_rejects_missing_or_changed_license(self):
         for content in (None, b"altered"):

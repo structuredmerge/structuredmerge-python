@@ -68,7 +68,7 @@ jobs:
         shell: bash
         run: |
           export TMPDIR="$PWD/tmp"
-          provider_wheels=(../native/tmp/libcst-artifact-*/dist/*.whl)
+          provider_wheels=(../native/tmp/libcst-artifact-*/dist/structuredmerge_libcst-*.whl)
           test "${#provider_wheels[@]}" -eq 1
           python workspace-scripts/check_core_python_artifact.py tmp/core-wheels --provider-wheel "${provider_wheels[0]}"
       - name: Retain reports and native artifacts
