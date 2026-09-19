@@ -150,9 +150,15 @@ authority change occurred.
 
 ## Remaining gates
 
-CI is authored for Python 3.10/3.14 on Linux against kernel dependency head,
-including source-artifact and full installed-kernel suites. It has not run on
-GitHub. The local kernel integration commits must be available there first.
+Hosted verification is now recorded in [run 35316084817](https://github.com/structuredmerge/structuredmerge-python/actions/runs/35316084817)
+at native-layer commit `0e2efac47c1744047beb1f88c2cb02dbe0175c42`.
+Both Linux Python 3.10/3.14 jobs passed, including source-artifact builds,
+isolated facade/provider tests and full installed-kernel suites using the
+packaged provider. Both jobs checked out kernel
+`f666a70a67d6d71fd5690a2c68b1ed295e0e26fc`, confirmed in checkout logs.
+This advances the hosted pre-publication gate; it does not prove upstream-only
+regeneration, registry installation or the native layer's broader platform matrix.
+
 Broader platform/runtime evidence, released-core compatibility testing,
 registry installation, release provenance and publication remain open. The
 `structuredmerge` facade is now implemented locally; the `smorg-py` executable
