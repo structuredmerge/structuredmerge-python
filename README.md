@@ -8,7 +8,7 @@ Python entry point and an optional `libcst` extra for the
 [structuredmerge-libcst provider](packages/libcst/README.md).
 The `smorg-py` CLI remains planned, not implemented.
 Nothing in this repository is published yet. The core binding is also tested
-as a local pre-publication artifact; no prototype package is required.
+as a local pre-publication artifact.
 
 Run the isolated artifact gate with an existing core wheel:
 
