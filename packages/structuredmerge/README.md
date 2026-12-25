@@ -3,7 +3,7 @@
 The Python entry point for the generated Rust kernel, with optional native parser
 packages. Version 0.1.0 is a local, unpublished development artifact.
 
-The base package requires only `structuredmerge-core==0.2.0`. The `libcst` extra
+The base package requires only `structuredmerge-core==0.6.0`. The `libcst` extra
 adds `structuredmerge-libcst==0.1.0`; it does not register or select the provider.
 Importing the facade never imports optional parsers or changes the registry.
 

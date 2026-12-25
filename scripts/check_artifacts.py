@@ -39,8 +39,8 @@ def inspect_wheel(wheel, distribution="structuredmerge-libcst"):
     if distribution not in ("structuredmerge", "structuredmerge-libcst"):
         raise ValueError("unreviewed distribution")
     module = distribution.replace("-", "_")
-    dependencies = ({'structuredmerge-libcst==0.1.0; extra == "libcst"', "structuredmerge-core==0.2.0"}
-        if facade else {"libcst==1.9.0", "structuredmerge-core==0.2.0"})
+    dependencies = ({'structuredmerge-libcst==0.1.0; extra == "libcst"', "structuredmerge-core==0.6.0"}
+        if facade else {"libcst==1.9.0", "structuredmerge-core==0.6.0"})
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
         if len(names) != len(set(names)):

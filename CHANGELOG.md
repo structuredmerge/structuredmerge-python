@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- Require `structuredmerge-core` 0.6.0, the current core version. The 0.2.0 pin no longer matched the core wheel built in CI, so the installed-artifact check could not resolve.
+
 - Always attempt artifact environment cleanup when report writing fails, including a full disk, and continue removing other environments after one removal error.
 
 - Bound native-provider CI compilation to one Cargo job, disable core dumps, and always remove the dedicated compiler target after verification.

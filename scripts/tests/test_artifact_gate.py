@@ -29,7 +29,7 @@ class ArtifactGateTest(unittest.TestCase):
         files[info + "METADATA"] = (
             "Name: structuredmerge-libcst\nVersion: 0.1.0\n"
             "License-Expression: AGPL-3.0-only OR PolyForm-Small-Business-1.0.0\n"
-            "Requires-Dist: libcst==1.9.0\nRequires-Dist: structuredmerge-core==0.2.0\n").encode()
+            "Requires-Dist: libcst==1.9.0\nRequires-Dist: structuredmerge-core==0.6.0\n").encode()
         if facade:
             files[info + "METADATA"] = files[info + "METADATA"].replace(
                 b"Name: structuredmerge-libcst", b"Name: structuredmerge").replace(
