@@ -7,11 +7,11 @@ name = "structuredmerge-libcst"
 version = "0.1.0"
 description = "LibCST native syntax provider for the StructuredMerge Rust kernel"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "AGPL-3.0-only OR PolyForm-Small-Business-1.0.0"
 license-files = ["AGPL-3.0-only.md", "PolyForm-Small-Business-1.0.0.md"]
 authors = [{name = "Peter Boling"}]
-dependencies = ["structuredmerge-core==0.2.0", "libcst==1.9.0"]
+dependencies = ["structuredmerge-core==0.6.0", "libcst==1.9.0"]
 
 [project.urls]
 Repository = "https://github.com/structuredmerge/structuredmerge-python"
